@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Boyfriend Evaluation</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      background-color: #4169E1;
+      font-family: 'Papyrus', 'Chalkboard SE', 'Comic Sans MS', cursive;
+      text-align: center;
+    }
+    .card {
+      background-color: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 440px;
+      padding: 25px 20px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .progress {
+      font-size: 0.85rem;
+      color: #4169E1;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    button.option-btn {
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      background-color: #f1f3f5;
+      color: #000000;
+      border: 2px solid #dee2e6;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.15s;
+    }
+    button.option-btn:hover:not(:disabled) {
+      background-color: #e7f5ff;
+      border-color: #4169E1;
+    }
+    button.option-btn.correct {
+      background-color: #40c057;
+      color: #ffffff;
+      border-color: #2f9e44;
+    }
+    button.option-btn.wrong {
+      background-color: #fa5252;
+      color: #ffffff;
+      border-color: #e03131;
+    }
+    .feedback {
+      margin-top: 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      min-height: 24px;
+      color: #4169E1;
+    }
+    #nextBtn {
+      margin-top: 18px;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-family: inherit;
+      background-color: #4169E1;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      display: none;
+      width: 100%;
+    }
+    .fine-print {
+      margin-top: 15px;
+      font-size: 0.75rem;
+      color: #e7f5ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="quizCard">
+    <div class="progress" id="progressText">Question 1 of 5</div>
+    <h1 id="questionText">Loading...</h1>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedbackText"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <div class="fine-print">
+    *Failure to score 100% results in automatic birthday cake forfeiture.
+  </div>
+
+  <script>
+    // EDIT YOUR QUESTIONS HERE!
+    // "correct" is the position of the right answer: 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th
+    const quizData = [
+      {
+        question: "Who is objectively the funniest person in this relationship?",
+        options: ["Rahul", "Shruti", "Subu", "Lionel Messi"],
+        correct: 1,
+        rightReply: "Correct! Finally some honesty on your birthday 😌",
+        wrongReply: "Galat jawab! Minus Saath Karod. Obviously it's Shruti."
+      },
+      {
+        question: "What is Shruti's actual favorite food order when she says 'I don't know, you pick'?",
+        options: ["Pizza", "Momos", "Biryani", "Whatever Rahul is eating"],
+        correct: 3,
+        rightReply: "Smart man. You've learned well.",
+        wrongReply: "Amateur mistake! It's always 50% of whatever you ordered."
+      },
+      {
+        question: "Where did we go on our very first date?",
+        options: ["Coffee shop", "Movie theater", "Dinner", "A park"],
+        correct: 0,
+        rightReply: "Look at that memory! Bonus points for Padu.",
+        wrongReply: "Are you serious right now?! Phook ke aaya hai kya?"
+      },
+      {
+        question: "Who loves whom more? (Tread carefully)",
+        options: ["Shruti loves Rahul more", "Shruti loves Rahul WAY more", "Option A", "Option B"],
+        correct: 1,
+        rightReply: "Glad we're still on the same page ❤️",
+        wrongReply: "Nice try, still Shruti. Tujhe Messi ki kasam."
+      },
+      {
+        question: "What is Rahul's official birthday wish?",
+        options: ["World peace", "Another Messi World Cup", "Infinite patience from Shruti", "All of the above"],
+        correct: 3,
+        rightReply: "Wish granted! Happy birthday Padu 🎉❤️",
+        wrongReply: "Wrong! The answer is always All of the above."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      const current = quizData[currentIndex];
+      document.getElementById('progressText').innerText = `Question ${currentIndex + 1} of ${quizData.length}`;
+      document.getElementById('questionText').innerText = current.question;
+      document.getElementById('feedbackText').innerText = "";
+      document.getElementById('nextBtn').style.display = "none";
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = "";
+
+      current.options.forEach((optionText, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = optionText;
+        btn.onclick = () => selectAnswer(index, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIndex, clickedBtn) {
+      const current = quizData[currentIndex];
+      const allButtons = document.querySelectorAll('.option-btn');
+      
+      // Lock all buttons after he picks one
+      allButtons.forEach(btn => btn.disabled = true);
+
+      if (selectedIndex === current.correct) {
+        score++;
+        clickedBtn.classList.add('correct');
+        document.getElementById('feedbackText').innerText = current.rightReply;
+      } else {
+        clickedBtn.classList.add('wrong');
+        // Highlight the actual right answer in green
+        allButtons[current.correct].classList.add('correct');
+        document.getElementById('feedbackText').innerText = current.wrongReply;
+      }
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.innerText = (currentIndex === quizData.length - 1) ? "See Final Verdict 🏆" : "Next Question →";
+      nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < quizData.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const card = document.getElementById('quizCard');
+      let verdict = "";
+
+      if (score === quizData.length) {
+        verdict = "10/10 Boyfriend Status! You survive another year. Happy birthday Padu! 🥳❤️";
+      } else if (score >= 3) {
+        verdict = "Passing grade, barely. You owe Shruti dessert for the ones you missed 😌";
+      } else {
+        verdict = "FO Padu! Terrible score, but since it's your birthday I'll let it slide. Love you ❤️";
+      }
+
+      card.innerHTML = `
+        <div class="progress">EVALUATION COMPLETE</div>
+        <h1>You scored ${score} out of ${quizData.length}!</h1>
+        <p style="font-size: 1.15rem; line-height: 1.5; margin-bottom: 20px;">${verdict}</p>
+        <button id="nextBtn" style="display:block;" onclick="location.reload()">Take It Again (If You Dare)</button>
+      `;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
