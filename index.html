@@ -120,7 +120,7 @@
         options: ["Shruti", "Rahul", "Angela White", "Rahul Subu"],
         correct: 1,
         rightReply: "Correct! Finally some honesty on your birthday 😌",
-        wrongReply: "Offo! Not Shruti! (Imagine KV saying it)"
+        wrongReply: "Not Shruti! (Imagine KV saying it)"
       },
       {
         question: "Who is more popular?",
@@ -133,12 +133,12 @@
         question: "Whom does Shruti find sexier than Rahul?",
         options: ["Priest from Fleabag", "Subu", "Joshi", "Sherlock"],
         correct: 0,
-        rightReply: "You first!",
-        wrongReply: "You above everyone!"
+        rightReply: "Correct!! Everyone is below you",
+        wrongReply: "You above everyone babe :P!"
       },
       {
         question: "Who loves whom more?",
-        options: ["Shruti loves Rahul more", "Shruti loves Rahul WAY more", "Option A", "Option B"],
+        options: ["Shruti loves Rahul more", "Shruti loves Rahul WAY more", "Maybe Rahul", "Rahul sounds wrong"],
         correct: 1,
         rightReply: "Glad we're on the same page now ❤️",
         wrongReply: "Tujhe Messi ki kasam di thi na, sudhar ja."
@@ -193,7 +193,7 @@
       }
 
       const nextBtn = document.getElementById('nextBtn');
-      nextBtn.innerText = (currentIndex === quizData.length - 1) ? "See Final Verdict 🏆" : "Next Question →";
+      nextBtn.innerText = (currentIndex === quizData.length - 1) ? "Final Score 🏆" : "Next Question →";
       nextBtn.style.display = "block";
     }
 
@@ -211,18 +211,18 @@
       let verdict = "";
 
       if (score === quizData.length) {
-        verdict = "10/10 Boyfriend Status! You survive another year. Happy birthday Padu! 🥳❤️";
+        verdict = "Saath Karod! Aap Mumbai aa sakte hai! Happy Bday!";
       } else if (score >= 3) {
-        verdict = "Passing grade, barely. You owe Shruti dessert for the ones you missed 😌";
+        verdict = "Cheee 7.93! Mere se GPA me haarna hi likha hai";
       } else {
-        verdict = "FO Padu! Terrible score, but since it's your birthday I'll let it slide. Love you ❤️";
+        verdict = "Tch tch tch! issokay, bday hai, maaf kiya";
       }
 
       card.innerHTML = `
-        <div class="progress">EVALUATION COMPLETE</div>
+        <div class="progress">List Lagli</div>
         <h1>You scored ${score} out of ${quizData.length}!</h1>
         <p style="font-size: 1.15rem; line-height: 1.5; margin-bottom: 20px;">${verdict}</p>
-        <button id="nextBtn" style="display:block;" onclick="location.reload()">Take It Again (If You Dare)</button>
+        <button id="nextBtn" style="display:block;" onclick="location.reload()">One more round?</button>
       `;
     }
 
